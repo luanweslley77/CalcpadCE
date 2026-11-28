@@ -1,0 +1,53 @@
+{
+  "cli_version": "0.13.4",
+  "checkpoint_id": "01M8H94S4G0M97G8CHA94752EQ",
+  "session_id": "ses_de1e96ae0fferTqpIRYXBjr2ry",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-28T14:32:56.701861614Z",
+  "branch": "i18n/remove-index-ids",
+  "checkpoints_count": 3,
+  "save_step_count": 1,
+  "files_touched": [],
+  "agent": "OpenCode",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "turn_id": "aaf4d42e1cbd",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 57470,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4180480,
+    "output_tokens": 40068,
+    "api_call_count": 33
+  },
+  "session_token_usage": {
+    "input_tokens": 3146918,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 453962368,
+    "output_tokens": 978837,
+    "api_call_count": 1055,
+    "subagent_tokens": {
+      "input_tokens": 887096,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 33380736,
+      "output_tokens": 95207,
+      "api_call_count": 233
+    }
+  },
+  "redaction": {
+    "replacements": 80,
+    "layers": {
+      "betterleaks": 56,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 4,
+      "credentialed_uri": 4,
+      "entropy": 20,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 58
+  }
+}
