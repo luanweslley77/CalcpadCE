@@ -1,0 +1,368 @@
+Sem abrir PR, quero entender como está o fluxo vi bastante o ué parece ser artefatos aqui
+
+---
+
+Monaco nls e Monaco nls override não deve existir, uma vez que o langpack já contém isso
+
+---
+
+pode atualizar o PR e deletar as branches o PR ainda fica como draft
+
+---
+
+esse draft não entendi o que é
+
+---
+
+essa pasta draft não entendi o que é
+
+---
+
+isso foi para alterar código em massa correto ?
+
+---
+
+isso foi para alterar código em massa para colocar ids correto ?
+
+---
+
+não precisamos mais disso vamos tirar tudo o que foi só helper
+
+---
+
+Ainda vi legacy keys presente
+
+---
+
+Sim faça isso mas mesmo assim ainda não é fase final depois conversamos mais
+
+---
+
+Vamos revisar aqui comigo devagarinho seja conciso e não verboso, imagina ué estamos começando a traduzir agora, rodamos o script com isso já conseguimos o Monaco e o uma parte do sharedui o script lida com isso, inicialmente é criado um index em inglês do vscode então o Monaco é todo traduzido e o shared ui se a string do texto bater com o que tem em inglês e cumprir mis alguns requisitos então é traduzido e entra no Json da tradução com esse Json é construído o ts que é usado, existe o community que coloca lá o id e a tradução e faz override na tradução
+
+---
+
+Mande o explore ver se não deixamos passar nenhum detalhe
+
+---
+
+sim
+
+---
+
+sim vamos consertar isso tbm
+
+---
+
+esse message-ids.json precisa existir ?
+
+---
+
+sim remova isso, check-vscode-english.mjs tbm me parece um candidato a sair
+
+---
+
+Meu veredito: a arquitetura está bem encaminhada, mas eu ainda não aprovaria o PR. Encontrei dois problemas funcionais importantes e algumas questões de validação.
+Problemas encontrados
+1. [P2] A troca de idioma não atualiza o Monaco na versão Web
+Arquivo: calcpad-web/src/main.ts⁠
+O código registra o listener de LOCALE_CHANGED_EVENT dentro deste bloco:
+Isso significa que o listener só existe na versão desktop.
+O problema é que a implementação do Monaco resolve as traduções durante a inicialização dos módulos. O próprio código reconhece isso e prevê recarregar a WebView quando o idioma muda.
+
+
+Aqui está um Review de um llm
+
+---
+
+mais um detalhe não precisa ficar fazendo push toda hora isso gasta recurso de computação no CI
+
+---
+
+Está instalado aqui ? Se não substitua minha instalação or essa build
+
+---
+
+porque no editor de texto vi que existe copiar traduzido para no editor mas não tem copiar traduzido na parte direita do app, ambos consegui visualizar com o clique direito do mouse, a parte direita tem um shortcut na string, pensei que já tinha conseguido resolver isso antes mas pelo visto houve regressão quanto a isso
+
+---
+
+deve haver mais casos como esse por aí
+
+---
+
+essa correção tbm serviu para outros isiomas não só para o português creio eu
+
+---
+
+quero eu testar a versão web agora
+
+---
+
+parece que o editor está sempre ficando em inglês na web
+
+---
+
+estranho lembro que quando comecei a trabalhar aqui tinah bem mais coisa em chinês por acaso nós removemos algo ?
+
+---
+
+parece que o editor está sempre ficando em inglês na web
+
+---
+
+O que foi feito para o reload parar de acontecer ?
+
+---
+
+Mande o explorador ver isso em questão se não quebramos nada quanto a intenção d a implementação que estava antes peça pra ele ver com blame
+
+---
+
+falta testarmos a extensão vscode
+
+---
+
+Instale lá vamos testar
+
+---
+
+tenho na impressão que para o chinês tinha até erros traduzidos, porém agora não etou vendo isso o que pode ter sido foi perdido durante nossos ajustes git ?
+
+---
+
+me explique o PR
+
+---
+
+vi que ainda existe Calcpad.Web/frontend/calcpad-web/src/editor/monaco-nls/overrides/pt-BR.json e Calcpad.Web/frontend/calcpad-web/src/editor/monaco-nls/overrides/zh.json porque isso ainda existe aqui não o script deveria cuidar disso
+
+---
+
+estranho no PR mostra eles com 1 linha e {}
+
+---
+
+MESSAGE-IDS pode sair já
+
+---
+
+tive a impressão que o english.ts pode estar sofrendo override do index isso está acontecendo ?
+
+---
+
+/home/fallen33/CalcpadCE/Calcpad.Web/frontend/scripts/i18n/README.md deve estar bem documentado quanto a isso
+
+---
+
+tbm seria útil dizer lá que o app tem algusn ids do en.ts que batem com index.json isso foi uma convenção o restante do que o aplicativo usa e não tem equivalente é decidido de forma arbitrária por contribuidores
+
+---
+
+isso ficou estranho pode não ser a realidade não é ?
+
+---
+
+isso ficou estranho pode não ser a realidade não é ? o vs code.index.json não deve ser alterado pois se não ficaria muito complexo
+
+---
+
+opa acabei de perceber uma fraqueza isso não deve existir nem em pipelines ids ali no index
+
+---
+
+tive aqui uma recisão de um llm mas não sei se de fato está correto 
+
+1. Problemas encontrados
+[P2] O Monaco pode iniciar em um idioma diferente do restante da aplicação
+Arquivos:
+- main.ts — inicialização do desktop
+- vite.config.ts — resolução do idioma do Monaco
+Este é um problema de inicialização.
+
+No desktop Tauri, a aplicação consulta o idioma do sistema por meio de osLocale() e chama setCurrentCulture().
+
+Entretanto, o módulo virtual de localização do Monaco possui seu próprio mecanismo de resolução:
+1. Consulta localStorage.
+2. Consulta window.__CALCPAD_CURRENT_CULTURE__.
+3. Consulta window.__CALCPAD_HOST_LOCALE__.
+4. Consulta navigator.languages e navigator.language.
+5. Usa inglês como fallback.
+O problema é que o desktop não injeta as duas variáveis globais utilizadas pelo Monaco. Além disso, a resolução do Monaco pode acontecer antes de bootstrap() terminar de consultar o idioma do sistema.
+
+Assim, é possível ter a interface Vue em um idioma e o Monaco em outro.
+
+A troca manual de idioma posteriormente chama applyMonacoLocale(), mas isso não resolve necessariamente a inicialização incorreta.
+
+Correção sugerida: unificar a resolução inicial. Depois de obter a cultura do Tauri e criar a instância do i18n, aplicar explicitamente o locale resolvido ao Monaco, antes de considerar a inicialização concluída.
+[P2] Os diagnósticos do VS Code continuam usando exclusivamente inglês
+Arquivos:
+- calcpadRunDiagnostics.ts
+- calcpadServerLinter.ts
+O novo sistema introduz identificadores como:
+run.errorInBody
+run.errorBody
+run.calledInBody
+lint.fromBase
+lint.reportedIn
+
+
+Porém, os dois adaptadores responsáveis por publicar diagnósticos no painel Problems do VS Code fazem:
+function localize(
+    messageId: string | undefined,
+    params: Record<string, string | number> | undefined,
+    fallback: string
+): string {
+    return messageId
+        ? formatMessage(en[messageId] ?? fallback, params)
+        : fallback;
+}
+
+
+Isso significa que esses diagnósticos consultam sempre o catálogo en.
+
+É especialmente relevante porque o PR já implementou getUiLocale() e a comunicação do locale entre webview e extension host.
+
+Portanto, existe uma inconsistência: a aplicação pode estar em português, mas as mensagens de diagnóstico do VS Code continuam em inglês.
+
+Correção sugerida: disponibilizar o catálogo correspondente ao getUiLocale() também nos adaptadores da extensão. A atualização do idioma deve refletir nos diagnósticos existentes, não apenas nos próximos.
+[P2] O middleware ASP.NET ignora a prioridade q do Accept-Language
+Arquivo: UiCultureMiddleware.cs
+
+Atualmente:
+foreach (var part in header.Split(',',
+    StringSplitOptions.RemoveEmptyEntries |
+    StringSplitOptions.TrimEntries))
+{
+    var tag = part.Split(';')[0].Trim();
+
+
+O middleware descarta os parâmetros depois do ponto e vírgula.
+
+Isso ignora a prioridade definida pelo padrão HTTP.
+
+Por exemplo:
+Accept-Language: fr-FR;q=0.1, pt-BR;q=1
+
+
+O resultado atual será francês, embora português tenha prioridade maior.
+
+Outro caso:
+Accept-Language: fr;q=0, pt-BR;q=1
+
+
+O middleware também pode selecionar francês, apesar de q=0 indicar que aquele idioma não é aceitável.
+
+Os testes atuais não cobrem esse comportamento.
+
+Correção sugerida: interpretar os valores q, descartar as opções com prioridade zero e selecionar o primeiro idioma suportado após ordenar por prioridade.
+
+Como alternativa, utilizar o middleware de localização do ASP.NET Core com as culturas suportadas configuradas.
+[P3] A procedência das traduções comunitárias pode ficar desatualizada
+Arquivo: i18n.mjs
+
+O gerador utiliza git blame para registrar a origem das traduções.
+
+Entretanto, ele só executa essa operação para chaves que ainda não possuem uma origem registrada.
+
+Se uma tradução já existente for modificada em um novo commit, o hash anterior permanece no arquivo de procedência.
+
+Isso contradiz a própria documentação do projeto, que estabelece que origin identifica o commit que modificou a tradução pela última vez.
+
+O --check verifica a existência da procedência, mas não verifica se ela ainda corresponde ao histórico real da linha.
+
+Correção sugerida: recalcular o git blame para todas as chaves comunitárias em cada geração, ou comparar as origens existentes com os resultados atuais.
+
+2. O que está funcionando bem
+Há decisões arquiteturais particularmente boas neste PR.
+
+Identificadores estáveis para traduções. Migrar de textos em inglês como identificadores para chaves como common.save é uma melhoria importante. Desacopla o conteúdo textual da identidade da mensagem.
+
+Catálogos independentes. A separação entre messages/en.ts, catálogos gerados e community/<locale>.ts estabelece uma estrutura sustentável para manutenção.
+
+Proveniência explícita. Diferenciar traduções provenientes do VS Code (vscode) das contribuições comunitárias (community) é uma boa decisão. Também gostei da separação entre tradução de interface e tradução do Monaco.
+
+Cache por cultura no C#. A alteração de CoreCheckResults merece destaque:
+ConcurrentDictionary<
+    (bool IsComplex, string Culture),
+    Lazy<IReadOnlyList<Calcpad.Core.CalcpadError>>
+>
+
+
+Anteriormente, os resultados eram armazenados apenas por modalidade de verificação. Agora, a cultura também faz parte da identidade do cache.
+
+Isso evita reutilizar mensagens de diagnóstico produzidas em outra cultura. O teste CoreCheckCultureTests verifica justamente a troca entre en-US e zh-CN.
+
+Separação entre CurrentCulture e CurrentUICulture. Preservar CurrentCulture enquanto se altera CurrentUICulture é importante para evitar que a localização da interface altere inadvertidamente a formatação numérica utilizada nos cálculos.
+
+Integração com Monaco. A substituição do antigo mapa específico de chinês por um mecanismo baseado nos pares module::key do Monaco é uma evolução estrutural significativa.
+
+Também é positivo que a atualização dos comandos e menus aconteça em tempo de execução, sem precisar recriar toda a aplicação. 
+
+deixarei com voçê
+
+---
+
+review de um llm 
+
+ 3. Accept-Language: encontrei um detalhe ainda não resolvido
+A ordenação agora está correta para os casos válidos testados.
+
+Entretanto, examinando novamente ParseQuality(), encontrei um caso que merece correção.
+
+Atualmente:
+return Math.Clamp(quality, 0, 1);
+
+
+E, quando não consegue interpretar um parâmetro q, o método retorna 1.
+
+Isso confunde duas situações diferentes:
+1. O parâmetro q não existe. Nesse caso, o valor padrão realmente é 1.
+2. O parâmetro q existe, mas contém um valor inválido. Nesse caso, não deveria ser promovido à prioridade máxima.
+Por exemplo:
+Accept-Language: fr;q=1.5, pt-BR;q=0.9
+
+
+O código transforma 1.5 em 1, selecionando francês.
+
+Outro exemplo:
+Accept-Language: fr;q=invalid, pt-BR;q=0.9
+
+
+O parâmetro inválido também acaba recebendo prioridade 1.
+
+O RFC 9110 define uma gramática restrita para qvalue: valores entre zero e um, com no máximo três casas decimais, e zero significando não aceitável. 
+HTTP Semantics+1
+
+
+Minha sugestão é distinguir explicitamente ausência de q e valor inválido. Um parser estrito com TryParseQuality() resolveria isso.
+
+Eu classificaria como P3, pois não afeta os cabeçalhos normais emitidos pelos navegadores, mas é uma lacuna real no tratamento geral do protocolo.
+
+---
+
+tenho uma review que não cehgou a concluir mas com ela memso imcompleta podemos aproveitar algo 
+
+Vou revisar o PR #402: primeiro baixo o código e o diff, depois analiso as mudanças e testo o que for possível.
+
+Baixei o PR (draft, 12 commits, 122 arquivos, +19,1k/−1,4k). Agora estou lendo o código por partes (servidor, runtime de i18n, Monaco/build e ferramentas) antes de testar.
+
+Já li servidor, runtime de i18n, extensão VS Code e os serviços compartilhados, e há alguns suspeitos. Agora vou comparar as traduções antigas com as novas para achar o que se perdeu na migração para IDs.
+
+Boa notícia: as 502 traduções chinesas antigas foram todas preservadas. Agora estou verificando chaves órfãs, rótulos que podem aparecer crus na tela e traduções pt-BR reaproveitadas do VS Code fora de contexto.
+
+Leitura inicial feita; já há problemas prováveis na extensão VS Code e na migração para IDs. Agora vou confirmar rodando as checagens do CI, os builds e os testes .NET, e reproduzir cada achado.
+
+CI do frontend e build web passam. Agora estou checando se os builds do desktop e do VSIX geram o cache do Monaco, e rodando os testes .NET.
+
+Reproduzi vários bugs (idioma "auto" no VS Code, `zh-Hans-HK` virando tradicional, nomes de tema quebrando o tradutor). Agora estou validando os catálogos, o autocomplete e a troca de idioma no navegador.
+
+Medições feitas (cobertura pt-BR, perdas na troca do Monaco, bundle +2,1 MB). Última verificação: abrir o app num navegador para confirmar o que aparece na tela.
+
+Quase terminando. Último ponto em teste: se a checagem de tradução no CI (baseada em `git blame`) sobrevive a um squash merge.
+
+Confirmado: o squash merge quebraria a checagem, e o preview/exportação no VS Code não envia o idioma ao servidor. Verificando um último detalhe de cache no servidor antes de escrever a revisão.
+
+---
+
+reiniciei o pc por causa de um build em outro projeto ter puxado muitos recursos não sei se esse ocr vai retornar ou se deve chamar novamente
